@@ -1,11 +1,19 @@
 <?php
-session_start();
 
-// Check if admin is logged in
-if (!isset($_SESSION['e_mail']) || $_SESSION['role'] !== 'admin') {
-    header("Location: login.php");
+require_once('auth_check.php');
+
+// Check if admin (add this after auth_check)
+if ($_SESSION['role'] !== 'admin') {
+    header("Location: user_dashboard.php");
     exit();
 }
+// session_start();
+
+// // Check if admin is logged in
+// if (!isset($_SESSION['e_mail']) || $_SESSION['role'] !== 'admin') {
+//     header("Location: login.php");
+//     exit();
+// }
 
 include("connection.php");
 
@@ -380,12 +388,15 @@ $stats = mysqli_fetch_assoc($stats_result);
             <div class="admin-info">
                 <p>Welcome, <?php echo htmlspecialchars($_SESSION['e_mail']); ?></p>
                 <p>Role: <span style="color: rgb(2, 132, 89); font-weight: bold;">Administrator</span></p>
+
+                 <div><a href="http://localhost/Findhub/crud/browse_items.php" style="color: rgb(2, 132, 89); font-weight: bold;">Browse Items</a> </div>
             </div>
         </div>
         
         <!-- Statistics Cards -->
         <div class="stats-grid">
             <div class="stat-card">
+               
                 <div class="stat-icon">👥</div>
                 <div class="stat-number"><?php echo $stats['total_users'] ?? 0; ?></div>
                 <div class="stat-label">Total Users</div>
@@ -494,11 +505,12 @@ $stats = mysqli_fetch_assoc($stats_result);
                                                onclick="return confirm('Are you sure you want to ACTIVATE this user?')">▶️ Activate</a>
                                         <?php endif; ?>
                                         
-                                        <!-- Delete Button (Soft Delete Only) -->
+                                        <!-- Inactivate Button -->
                                         <?php if (($result['role'] ?? 'user') != 'admin'): ?>
                                             <a href="delete_user.php?em=<?php echo urlencode($result['email']); ?>" 
                                                class="btn-action btn-delete"
                                                onclick="return confirm('Are you sure you want to Stop this user? This will mark them as inactive.')">🗑️ Inactive</a>
+
                                         <?php endif; ?>
                                     </div>
                                 </td>

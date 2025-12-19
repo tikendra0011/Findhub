@@ -49,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" || isset($_GET['search'])) {
                    r.last_name 
             FROM items i 
             LEFT JOIN register_account r ON i.user_email = r.email 
-            WHERE i.status = 'open' 
+            WHERE i.status = 'open' AND r.status = 'active' 
             ORDER BY i.date_reported DESC 
             LIMIT 50";
     
@@ -308,15 +308,6 @@ $found_count = $counts['found_count'] ?? 0;
             });
         });
         
-        // Auto-close login after 5 seconds if user doesn't interact
-        let loginPromptTimeout;
-        function showLoginPrompt() {
-            document.getElementById('loginOverlay').style.display = 'block';
-            document.getElementById('loginPrompt').style.display = 'block';
-            
-            clearTimeout(loginPromptTimeout);
-            loginPromptTimeout = setTimeout(closeLoginPrompt, 5000);
-        }
     </script>
 </body>
 </html>

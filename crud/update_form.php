@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once('auth_check.php'); 
+//session_start();
 include("connection.php");
 
 /* =======================

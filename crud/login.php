@@ -1,5 +1,11 @@
 <?php
 session_start();
+
+//Checking for the erroe message during authentication 
+
+if (isset($_GET['error'])) {
+    $error_message = urldecode($_GET['error']);
+}
 ?>
 
 <!DOCTYPE html>
@@ -11,43 +17,80 @@ session_start();
     <link rel="stylesheet" type="text/css" href="form.css">
     <title>Login Form</title>
 </head>
-
+<style>
+        .status-message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .status-blocked {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status-inactive {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .status-deleted {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
 <body>
-    <div class="container">
+    <div class="container" style="position: relative; padding-top: 20px;">
+
+      <!-- For back Button -->
+        <a href="http://localhost/Findhub/Frontend/index.html" style="text-decoration: none; color: red; position: absolute; top: 10px; left: 15px;">
+                <h3>X</h3>
+        </a>
+
         <form action="#" method="post">
             <div class="title">
-                Login
+                Login 
             </div>
-
+            
+            <!-- Display Status Messages -->
+            <?php if (isset($error_message)): ?>
+                <div class="status-message status-<?php echo (strpos($error_message, 'blocked') !== false) ? 'blocked' : 'inactive'; ?>">
+                    ⚠️ <?php echo htmlspecialchars($error_message); ?>
+                </div>
+            <?php endif; ?>
+           
 
             <div class="form">
                 <div class="input_field">
                     <label>Email</label>
-                    <input type="email" name="email" class="input" placeholder="Email">
+                    <input type="email" name="email" class="input" placeholder="Email" required>
                 </div>
 
                 <div class="input_field">
                     <label>Password</label>
-                    <input type="password" name="password" class="input" placeholder="Password">
+                    <input type="password" name="password" class="input" placeholder="Password" required>
                 </div>
 
                 <div class="input_field">
                     <input type="submit" value="Login" class="btn" name="login">
                 </div>
 
-                <div>New Member ?<a href="form.php" class="link">Sign Up Here</a></div>
-
-
+                <div style="text-align: center; margin-top: 15px;">
+                    New Member ? <a href="form.php" class="link">Sign Up Here</a>
+                </div>
             </div>
+        </form>
     </div>
-    </form>
-
 </body>
-
 </html>
+<body>
+
+             
 
 <?php
-// session_start();
 include("connection.php");
 
 if (isset($_POST['login'])) {
@@ -61,7 +104,7 @@ if (isset($_POST['login'])) {
     }
 
     // 2. Prepared statement to fetch user
-    $stmt = $conn->prepare("SELECT password, role FROM register_account WHERE email = ?");
+    $stmt = $conn->prepare("SELECT password, role, status FROM register_account WHERE email = ?");
     if ($stmt === false) {
         echo "Prepare failed: (" . $conn->errno . ") " . $conn->error;
         exit;
@@ -76,24 +119,32 @@ if (isset($_POST['login'])) {
         $row = $result->fetch_assoc();
         $hashedPassword = $row['password'];
         $role = $row['role'];
-
-        // 4. Verify password
-        if (password_verify($pass, $hashedPassword)) {
-
-               // ADD THIS CHECK FOR USER STATUS
         $status = $row['status'] ?? 'active';
-        
-        // Check if user is blocked or inactive
+
+
+         // 4. Check user status BEFORE password verification
         if ($status == 'blocked') {
-            echo "<script>alert('Your account has been blocked. Please contact administrator.');</script>";
-            exit;
-        } elseif ($status == 'inactive') {
-            echo "<script>alert('Your account is inactive. Please contact administrator.');</script>";
+            echo "<script>
+                alert(' Your account has been BLOCKED by administrator.\\nPlease contact support for assistance.');
+                window.location.href = 'login.php?error=Account blocked by administrator';
+            </script>";
             exit;
         }
         
+        if ($status == 'inactive') {
+            echo "<script>
+                alert('Your account has been DEACTIVATED.\\nPlease contact administrator to reactivate your account.');
+                window.location.href = 'login.php?error=Account deactivated';
+            </script>";
+            exit;
+        }
+
+        // 4. Verify password
+        if (password_verify($pass, $hashedPassword)) {
+        
             $_SESSION['e_mail'] = $email;
             $_SESSION['role']   = $role;
+            $_SESSION['status'] = $status;
 
 
             // Role-based redirect
