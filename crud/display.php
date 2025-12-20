@@ -389,7 +389,8 @@ $stats = mysqli_fetch_assoc($stats_result);
                 <p>Welcome, <?php echo htmlspecialchars($_SESSION['e_mail']); ?></p>
                 <p>Role: <span style="color: rgb(2, 132, 89); font-weight: bold;">Administrator</span></p>
 
-                 <div><a href="http://localhost/Findhub/crud/browse_items.php" style="color: rgb(2, 132, 89); font-weight: bold;">Browse Items</a> </div>
+                 <div class="stats-grid"><a href="http://localhost/Findhub/crud/user_dashboard.php" style="color: rgba(132, 2, 2, 1); text-decoration:none;">+ Report Items</a> </div>
+
             </div>
         </div>
         

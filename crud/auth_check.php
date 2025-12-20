@@ -2,7 +2,7 @@
 /**
  * Central Authentication & Status Check
  * Include this file at the top of every protected page
- */
+ */ 
 session_start();
 
 // Check if user is logged in
