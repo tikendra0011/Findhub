@@ -275,13 +275,13 @@ $found_count = $counts['found_count'] ?? 0;
     </footer>
 
     <script>
-        // Show login prompt for unauthenticated users
+        // Show login message for unauthenticated users
         function showLoginPrompt() {
             document.getElementById('loginOverlay').style.display = 'block';
             document.getElementById('loginPrompt').style.display = 'block';
         }
         
-        // Close login prompt
+        // Close login message
         function closeLoginPrompt() {
             document.getElementById('loginOverlay').style.display = 'none';
             document.getElementById('loginPrompt').style.display = 'none';
